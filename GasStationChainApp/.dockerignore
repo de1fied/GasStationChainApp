@@ -1,0 +1,7 @@
+.env*
+.deps
+.runtime
+.docker-local
+**/__pycache__
+node_modules
+frontend/dist

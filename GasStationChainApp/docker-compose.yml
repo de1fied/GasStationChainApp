@@ -1,0 +1,50 @@
+services:
+  db:
+    build:
+      context: .
+      dockerfile: docker/postgres.Dockerfile
+      args:
+        POSTGRES_IMAGE: ${POSTGRES_IMAGE:-postgres:16}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gas_stations}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?Set POSTGRES_ADMIN_PASSWORD in .env}
+      APP_DB_USER: ${POSTGRES_USER:-gas_app}
+      APP_DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${PG_PORT:-55445}:5432"
+    volumes:
+      - postgres_data:${PG_VOLUME_TARGET:-/var/lib/postgresql/data}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  app:
+    profiles: ["container"]
+    build:
+      context: .
+      dockerfile: docker/app.Dockerfile
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: ${POSTGRES_DB:-gas_stations}
+      POSTGRES_USER: ${POSTGRES_USER:-gas_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      APP_BIND: 0.0.0.0
+      APP_PORT: 8765
+      APP_ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:8765}
+      APP_COOKIE_SECURE: ${APP_COOKIE_SECURE:-0}
+      APP_AUTO_GRANT_ALL_STATIONS: ${APP_AUTO_GRANT_ALL_STATIONS:-0}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8765}:8765"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/v1/health', timeout=3).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 15
+volumes:
+  postgres_data:

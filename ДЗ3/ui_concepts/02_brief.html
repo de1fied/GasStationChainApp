@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оперативный бриф сети</title>
+  <link rel="stylesheet" href="concepts.css">
+  <style>
+    :root { color-scheme: dark; background: #101725; --ink:#edf5ff; --muted:#a9bad0; --line:#344557; --accent:#77ecc0; }
+    .app { display: grid; grid-template-columns: 241px minmax(0, 1fr); min-height: 100vh; }
+    aside { position: sticky; top: 0; align-self: start; min-height: 100vh; background: #162032; border-right: 1px solid var(--line); padding: 28px 20px; }
+    aside h2 { margin-bottom: 27px; }
+    aside nav { display: grid; gap: 5px; margin-bottom: 36px; }
+    aside nav span { padding: 10px 11px; border-radius: 7px; color: var(--muted); }
+    aside nav [aria-current] { background: #244258; color: #b0ffe0; font-weight: 650; }
+    .selection { display: grid; gap: 11px; }
+    .selection div { padding: 10px 11px; border: 1px solid var(--line); border-radius: 8px; }
+    .selection small { display: block; color: var(--muted); }
+    main { max-width: 1290px; width: 100%; margin: 0 auto; padding: 26px 30px 35px; }
+    .heading { display: flex; align-items: end; justify-content: space-between; gap: 11px; margin-bottom: 18px; }
+    .heading p { margin-top: 6px; }
+    .action { background: #88efcd; border-color: #88efcd; color: #10362f; white-space: nowrap; }
+    .headline { display: grid; grid-template-columns: .85fr 1fr; gap: 26px; align-items: end; padding: 29px; border: 1px solid #365b67; border-radius: 16px; background: linear-gradient(115deg,#20314d,#184345); }
+    .headline .number { color: #a3ffdc; font-size: clamp(35px,5.6vw,76px); }
+    .headline p { color: #cddde8; }
+    .caption { display: flex; justify-content: space-between; gap: 9px; font-size: 13px; margin-top: 11px; }
+    .track { height: 12px; border-radius: 20px; background: #12273b; overflow: hidden; margin-top: 5px; }
+    .fill { display: block; height: 100%; background: #b5c5d8; border-radius: 20px; width: var(--size); }
+    .fill.forecast { background: #88eac8; }
+    .notes { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin: 14px 0; }
+    .card { background: #1a273a; }
+    .notes .number { font-size: clamp(22px,2.9vw,36px); }
+    .rank { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+    .rank .small { margin-top: 4px; }
+    .scenario { margin: 16px 0; border-top: 1px solid var(--line); padding-top: 10px; }
+    .scenario p { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+    @media(max-width: 900px) { .app { grid-template-columns: 1fr; } aside { position: static; min-height: 0; } aside nav, .selection { display: flex; flex-wrap: wrap; margin-bottom: 12px; } aside h2 { margin-bottom: 9px; } }
+    @media(max-width: 610px) { main { padding: 14px; } .headline, .notes, .rank { grid-template-columns: 1fr; } .heading { flex-wrap: wrap; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <h2>Пульт сети АЗС</h2>
+      <nav aria-label="Разделы макета"><span aria-current="page">Недельный бриф</span><span>Сравнение АЗС</span><span>Точность модели</span></nav>
+      <div class="selection" aria-label="Выбранные параметры">
+        <div><small>Периметр</small><strong>25 АЗС</strong></div>
+        <div><small>Основной показатель</small><strong>Общая выручка</strong></div>
+        <div><small>Сравнение</small><strong>Те же даты</strong></div>
+      </div>
+    </aside>
+    <main>
+      <div class="heading">
+        <div><h1>Итоги недели</h1><p class="muted">1–7 января 2024 · выпуск на 31.12.2023</p></div>
+        <button class="action" type="button" aria-disabled="true">Скачать сводку</button>
+      </div>
+      <section class="headline">
+        <div><h2>Прирост выручки сети</h2><strong class="number numeric">+10,58%</strong><p>+971 794 ₽ к факту 1–7 января 2023 года</p></div>
+        <div aria-label="Прогноз и факт год назад">
+          <div class="caption"><span>Прогноз TFT</span><strong>10,16 млн ₽</strong></div>
+          <div class="track"><span class="fill forecast" style="--size:92.3%"></span></div>
+          <div class="caption"><span>Факт год назад</span><strong>9,18 млн ₽</strong></div>
+          <div class="track"><span class="fill" style="--size:83.5%"></span></div>
+        </div>
+      </section>
+      <section class="notes" aria-label="Итоги по показателям">
+        <article class="card"><h3>Реализация топлива</h3><strong class="number numeric">188,9 тыс. л</strong><p class="muted small">+10,30% год к году</p></article>
+        <article class="card"><h3>Выручка магазина</h3><strong class="number numeric">413 тыс. ₽</strong><p class="muted small">+17,72% год к году</p></article>
+        <article class="card"><h3>К предыдущей неделе</h3><strong class="number numeric positive">+0,48%</strong><p class="muted small">+48 617 ₽ общей выручки</p></article>
+      </section>
+      <div class="rank">
+        <section class="card">
+          <h2>Три станции для сравнения</h2><p class="small muted">Прогноз общей выручки и темп год к году</p>
+          <div class="table-scroll"><table>
+            <thead><tr><th scope="col">АЗС</th><th scope="col">Прогноз, ₽</th><th scope="col">YoY</th></tr></thead>
+            <tbody><tr><td>003</td><td>624 837</td><td class="positive">+3,95%</td></tr>
+              <tr><td>001</td><td>559 831</td><td class="positive">+14,85%</td></tr>
+              <tr><td>005</td><td>224 400</td><td class="positive">+1,62%</td></tr></tbody>
+          </table></div>
+        </section>
+        <section class="card">
+          <h2>Сценарии кампаний</h2><p class="small muted">Изменение модельного прогноза к базе</p>
+          <div class="scenario"><p><span>Низкая активность</span><strong>−0,34%</strong></p><p><span>Высокая активность</span><strong class="positive">+0,10%</strong></p></div>
+          <p class="small muted">Изменение рассчитано при подстановке плана кампаний в TFT.</p>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

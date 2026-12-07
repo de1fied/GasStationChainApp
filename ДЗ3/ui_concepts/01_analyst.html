@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Рабочая область аналитика</title>
+  <link rel="stylesheet" href="concepts.css">
+  <style>
+    .wrap { max-width: 1392px; margin: 0 auto; padding: 0 29px; }
+    header { background: #fff; border-bottom: 1px solid var(--line); }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 24px 0 19px; }
+    .top p { margin-top: 7px; }
+    .release { padding: 7px 12px; background: #f0f4fa; border-radius: 7px; color: #37506b; white-space: nowrap; }
+    nav { display: flex; gap: 24px; overflow: auto; color: var(--muted); }
+    nav span { padding: 0 2px 10px; white-space: nowrap; }
+    nav [aria-current] { border-bottom: 3px solid #0d6c68; color: #075a56; font-weight: 700; }
+    main.wrap { padding-block: 18px 24px; }
+    .filters { display: flex; align-items: end; gap: 12px; padding: 13px 16px; }
+    .field { display: grid; flex: 1; gap: 4px; }
+    .field b { color: var(--muted); font-size: 12px; }
+    .export { color: white; background: #0d6c68; border-color: #0d6c68; white-space: nowrap; }
+    .kpis { display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 12px; margin: 14px 0; }
+    .layout { display: grid; grid-template-columns: 1.36fr 1fr; align-items: start; gap: 14px; }
+    .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .section-head p { margin-top: 5px; }
+    canvas { display: block; width: 100%; height: 236px; }
+    .comparison th { background: #f2f7fb; }
+    .comparison .note { padding: 11px 0 2px; }
+    .date-line { color: #51667c; font-size: 13px; margin-top: 5px; }
+    @media (max-width: 940px) { .layout { grid-template-columns: 1fr; } .filters { flex-wrap: wrap; } }
+    @media (max-width: 600px) {
+      .wrap { padding-inline: 12px; } .top { flex-direction: column; }
+      .filters { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+      .field { min-width: 0; } .field .control { white-space: normal; }
+      .kpis { grid-template-columns: 1fr; gap: 8px; } .card { padding: 13px; }
+      .section-head { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top">
+        <div><h1>Продажи сети АЗС</h1><p class="muted">Прогноз и сопоставление с историей</p></div>
+        <p class="release small">Выпуск 31.12.2023 · TFT с недельной поправкой</p>
+      </div>
+      <nav aria-label="Разделы макета"><span aria-current="page">Прогноз</span><span>Точность</span><span>Факторы и сценарии</span></nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="card filters" aria-label="Пример выбранных фильтров">
+      <div class="field"><b>Станции</b><span class="control">АЗС 001, 003 и 005 <span aria-hidden="true">▾</span></span></div>
+      <div class="field"><b>Показатель</b><span class="control">Общая выручка, ₽ <span aria-hidden="true">▾</span></span></div>
+      <div class="field"><b>Период</b><span class="control">1–7 января 2024 <span aria-hidden="true">▾</span></span></div>
+      <div class="field"><b>База сравнения</b><span class="control">Те же даты год назад <span aria-hidden="true">▾</span></span></div>
+      <button class="export" type="button" aria-disabled="true">Скачать CSV</button>
+    </section>
+    <section class="kpis" aria-label="Итоги выбранных АЗС">
+      <article class="card"><h3>Общая выручка · прогноз</h3><strong class="number numeric">1 409 068 ₽</strong><p class="muted small">Сумма точечных прогнозов за 7 дней</p></article>
+      <article class="card"><h3>Прирост год к году</h3><strong class="number numeric positive">+7,61%</strong><p class="muted small">+99 704 ₽ · 7 из 7 сопоставимых дней</p></article>
+      <article class="card"><h3>Общая выручка · факт год назад</h3><strong class="number numeric">1 309 364 ₽</strong><p class="muted small">1–7 января 2023 года</p></article>
+    </section>
+    <div class="layout">
+      <section class="card">
+        <div class="section-head">
+          <div><h2>Выручка по дням</h2><p class="date-line">Общая выручка выбранных АЗС, тыс. ₽</p></div>
+          <div class="small"><span class="tag">Недельная база</span> <span class="muted">□ Отдельно по АЗС</span></div>
+        </div>
+        <canvas id="trend" role="img" aria-label="Выручка выбранных АЗС по дням. С 25 по 31 декабря показан факт, с 1 по 7 января показаны прогноз TFT и недельная база."></canvas>
+        <div class="legend"><span><i style="border-color:#627589"></i>Факт</span><span><i style="border-color:#0d756c"></i>TFT</span><span><i class="dashed" style="border-color:#a86425"></i>Недельная база</span></div>
+      </section>
+      <section class="card comparison">
+        <div class="section-head">
+          <div><h2>Сравнение АЗС</h2><p class="date-line">Выбранные станции · 1–7 января</p></div>
+          <span class="tag">Те же даты</span>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th scope="col">АЗС</th><th scope="col">Прогноз, ₽</th><th scope="col">Год назад, ₽</th><th scope="col">YoY</th></tr></thead>
+            <tbody>
+              <tr><td><b>003</b></td><td>624 837</td><td>601 111</td><td class="positive">+3,95%</td></tr>
+              <tr><td><b>001</b></td><td>559 831</td><td>487 426</td><td class="positive">+14,85%</td></tr>
+              <tr><td><b>005</b></td><td>224 400</td><td>220 828</td><td class="positive">+1,62%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small note">Суммы соответствуют выбранным АЗС. База — 1–7 января 2023 года.</p>
+      </section>
+    </div>
+  </main>
+  <script>
+    const canvas = document.getElementById("trend");
+    const labels = ["25.12", "26.12", "27.12", "28.12", "29.12", "30.12", "31.12", "01.01", "02.01", "03.01", "04.01", "05.01", "06.01", "07.01"];
+    const actual = [200.1334, 187.7434, 193.1841, 211.2587, 205.1102, 207.1967, 185.3871];
+    const forecast = [199.53803, 190.23510, 195.42149, 212.59963, 209.04077, 210.87359, 191.35970];
+    const ruler = new Intl.NumberFormat("ru-RU");
+    function draw() {
+      const width = canvas.clientWidth, height = canvas.clientHeight, ratio = window.devicePixelRatio || 1;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(ratio, ratio);
+      ctx.font = "12px Segoe UI";
+      const top = 15, bottom = height - 27, left = 45, right = width - 17;
+      const x = index => left + (right - left) * index / (labels.length - 1);
+      const y = value => bottom - (value - 180) * (bottom - top) / 40;
+      const divider = (x(6) + x(7)) / 2;
+      ctx.fillStyle = "#eaf5f3";
+      ctx.fillRect(divider, top, right - divider, bottom - top);
+      ctx.textAlign = "right";
+      [180, 190, 200, 210, 220].forEach(value => {
+        ctx.strokeStyle = "#dbe6ed";
+        ctx.beginPath(); ctx.moveTo(left, y(value)); ctx.lineTo(right, y(value)); ctx.stroke();
+        ctx.fillStyle = "#53677f"; ctx.fillText(ruler.format(value), left - 6, y(value) + 4);
+      });
+      function line(points, offset, color, dash = []) {
+        ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.setLineDash(dash);
+        ctx.beginPath(); ctx.moveTo(x(offset), y(points[0]));
+        points.slice(1).forEach((value, i) => ctx.lineTo(x(offset + i + 1), y(value)));
+        ctx.stroke();
+      }
+      line(actual, 0, "#627589");
+      line(actual, 7, "#a86425", [5, 4]);
+      line(forecast, 7, "#0d756c");
+      ctx.textAlign = "center"; ctx.fillStyle = "#53677f";
+      const step = width < 600 ? 2 : 1;
+      labels.forEach((label, index) => { if (index % step === 0 || index === 13) ctx.fillText(label, x(index), height - 7); });
+    }
+    new ResizeObserver(draw).observe(canvas);
+    draw();
+  </script>
+</body>
+</html>

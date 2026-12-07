@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Контроль качества прогноза</title>
+  <link rel="stylesheet" href="concepts.css">
+  <style>
+    :root { background:#f1f4f9; --accent:#145b96; }
+    header { background:#172b47; color:#fff; border-bottom: 3px solid #70a4d6; }
+    .top { min-height: 62px; display:flex; align-items:center; justify-content:space-between; gap:12px; max-width:1370px; margin:auto; padding:10px 25px; }
+    .top strong { font-size:19px; }
+    .top p { color:#c6d5e8; }
+    main { max-width:1370px; margin:auto; padding:23px 25px; }
+    .overview { display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:12px; margin-bottom:15px; align-items:stretch; }
+    .overview .lead { align-self:center; }
+    .overview .lead p { margin-top:5px; }
+    .number { font-size:30px; }
+    .body-layout { display:grid; grid-template-columns:235px 1fr; gap:14px; align-items:start; }
+    aside.card { padding:16px; }
+    aside h2 { margin-bottom:10px; }
+    .field { display:grid; gap:4px; margin-bottom:12px; }
+    .field span:first-child { color:var(--muted); font-size:12px; }
+    .field .control { font-size:14px; }
+    .history-note { padding:11px 0 1px; border-top:1px solid var(--line); }
+    .main-head { display:flex; justify-content:space-between; align-items:start; gap:10px; margin-bottom:13px; }
+    .main-head p { margin-top:5px; }
+    .data-card { padding-bottom:14px; }
+    th { background:#eaf0f8; }
+    tbody tr.highlight { background:#edf6ff; }
+    .explanation { margin-top:10px; }
+    .detail-grid { display:grid; grid-template-columns:1.17fr 1fr; gap:14px; margin-top:14px; }
+    .detail-grid p { margin-top:5px; }
+    .windows { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:13px; text-align:center; font-size:12px; }
+    .windows time { background:#e8f1fc; color:#184d7c; border-bottom:2px solid #558ec2; padding:7px 3px; }
+    .detail-grid dl { display:grid; grid-template-columns:1fr auto; gap:6px; margin:11px 0 0; }
+    .detail-grid dd { margin:0; font-weight:650; }
+    @media(max-width:850px) { .overview, .body-layout { grid-template-columns:1fr; } .top { flex-wrap:wrap; } }
+    @media(max-width:570px) { main { padding:13px; } .detail-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <header><div class="top"><strong>GasStationsChain · качество прогноза</strong><p class="small">Выпуск на 31.12.2023</p></div></header>
+  <main>
+    <section class="overview" aria-label="Сводка выпуска">
+      <div class="lead"><h1>Контроль модели</h1><p class="muted">Бэктест 4–31 декабря 2023 · общая выручка сети</p></div>
+      <article class="card"><h3>Прогноз 1–7 января</h3><strong class="number numeric">10,16 млн ₽</strong><p class="small muted">TFT с недельной поправкой</p></article>
+      <article class="card"><h3>Год к году</h3><strong class="number numeric positive">+10,58%</strong><p class="small muted">Факт 1–7 января 2023</p></article>
+    </section>
+    <div class="body-layout">
+      <aside class="card">
+        <h2>Срез проверки</h2>
+        <div class="field"><span>Станции</span><span class="control">Вся сеть · 25 АЗС</span></div>
+        <div class="field"><span>Показатель</span><span class="control">Общая выручка</span></div>
+        <div class="field"><span>Уровень</span><span class="control">Сеть × день</span></div>
+        <p class="small muted history-note">Сначала суммируются станционные значения за день.</p>
+      </aside>
+      <div>
+        <section class="card data-card">
+          <div class="main-head">
+            <div><h2>Точность методов</h2><p class="small muted">Четыре непересекающиеся недели, прогноз на 7 дней</p></div>
+            <span class="tag">Минимальный WAPE у недельной базы</span>
+          </div>
+          <div class="table-scroll"><table>
+            <thead><tr><th scope="col">Метод</th><th scope="col">WAPE · сеть × день</th><th scope="col">Смещение · сеть × день</th><th scope="col">WAPE · АЗС × день</th></tr></thead>
+            <tbody>
+              <tr class="highlight"><td><b>День предыдущей недели</b></td><td><b>8,34%</b></td><td>+6,62%</td><td>15,97%</td></tr>
+              <tr><td>TFT с недельной поправкой</td><td>8,51%</td><td>+7,77%</td><td>15,89%</td></tr>
+              <tr><td>Среднее четырёх недель</td><td>23,73%</td><td>+23,46%</td><td>24,81%</td></tr>
+              <tr><td>TFT прямой</td><td>42,53%</td><td>+42,53%</td><td>42,53%</td></tr>
+            </tbody>
+          </table></div>
+          <p class="muted small explanation">Положительное смещение означает, что метод завышал выручку.</p>
+        </section>
+        <div class="detail-grid">
+          <section class="card"><h2>Окна бэктеста</h2><p class="muted small">Даты начала четырёх прогнозов в декабре 2023 года.</p>
+            <div class="windows"><time datetime="2023-12-04">04.12</time><time datetime="2023-12-11">11.12</time><time datetime="2023-12-18">18.12</time><time datetime="2023-12-25">25.12</time></div>
+          </section>
+          <section class="card"><h2>Модель выпуска</h2><dl><dt>История на входе</dt><dd>28 дней</dd><dt>Горизонт</dt><dd>7 дней</dd><dt>Эпохи обучения</dt><dd>8</dd></dl></section>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

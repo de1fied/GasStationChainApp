@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Продажи сети АЗС · TFT</title>
+<style>
+  :root{--ink:#142a39;--muted:#526779;--line:#dce6eb;--bg:#eff4f6;--paper:#fff;--navy:#122d3d;--teal:#007a70;--lite:#e1f4ef;--blue:#2658a1;font:15px/1.48 "Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  *{box-sizing:border-box}body{margin:0}button,select,input{font:inherit}button,select,summary,input[type=date]{min-height:39px;border:1px solid #b7cbd4;border-radius:6px;background:white;color:var(--ink);padding:7px 10px}
+  button,summary,select,input[type=checkbox]{cursor:pointer}button:hover,summary:hover{border-color:var(--teal)}:focus-visible{outline:3px solid #106caa;outline-offset:2px}[hidden]{display:none!important}
+  header{background:var(--navy);color:white}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.65rem,3.7vw,2.65rem);line-height:1.12;letter-spacing:-.035em}h2{font-size:1.22rem}h3{font-size:1rem}
+  .wrap{max-width:1260px;margin:auto;padding:0 26px}.hero{padding-block:30px 22px;display:flex;justify-content:space-between;gap:16px;align-items:flex-end}.hero p{margin-top:9px;color:#c1d6df}.hero .source{font-size:.86rem;text-align:right}
+  .tabs{display:flex;gap:8px;overflow:auto}.tabs button{background:transparent;color:#d1e6eb;min-width:max-content;border:0;border-radius:0;border-bottom:3px solid transparent;padding:9px 13px}.tabs button[aria-selected=true]{color:white;font-weight:700;border-bottom-color:#55d1b4}
+  main.wrap{padding-block:20px 42px}.panel,.filters,.kpi{background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 5px #1f404b08}.filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px 16px;padding:14px 16px;margin-bottom:16px}.field{display:grid;gap:4px}.field>span{font-size:.82rem;font-weight:650;color:var(--muted)}
+  details{position:relative}summary{list-style:none;min-width:154px}summary::-webkit-details-marker{display:none}summary::after{content:" ▾";float:right;color:var(--muted);margin-left:8px}
+  .picker{position:absolute;z-index:2;top:calc(100% + 5px);left:0;width:min(330px,calc(100vw - 54px));padding:10px;border:1px solid var(--line);background:white;border-radius:8px;box-shadow:0 12px 28px #142a392d}.presets{display:flex;gap:6px;margin-bottom:8px}.presets button{font-size:.81rem;min-height:32px;padding:4px 7px}.checklist{max-height:260px;overflow:auto}.checklist label{display:flex;align-items:center;gap:7px;padding:4px}.checklist small{margin-left:auto;color:var(--muted)}
+  .primary{background:var(--teal);color:white;border-color:var(--teal)}.quiet{color:var(--muted);font-size:.89rem}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}.kpi{padding:13px 15px}.kpi b{display:block;font-size:clamp(1.15rem,2.15vw,1.7rem);letter-spacing:-.035em;margin-top:2px;overflow-wrap:anywhere}.kpi small{display:block;color:var(--muted)}.up{color:#006c5d}.down{color:#a53332}
+  .panel{padding:17px;margin-bottom:14px}.panel-heading{display:flex;justify-content:space-between;gap:12px;align-items:start;margin-bottom:10px}.panel p + p{margin-top:8px}.panel h3{margin-bottom:7px}
+  .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.actions label{display:flex;gap:5px;align-items:center}.chart{width:100%;height:315px;display:block}.small-chart{height:205px}.legend{display:flex;flex-wrap:wrap;gap:4px 13px;margin:0 4px 5px;color:var(--muted);font-size:.86rem}.legend i{display:inline-block;width:17px;border-top:3px solid;margin-right:4px;vertical-align:middle}.scroll{overflow:auto}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th{font-size:.79rem;color:var(--muted);background:#f2f7f8}th:first-child,td:first-child{text-align:left}tr:last-child td{border-bottom:0}tr:hover td{background:#f8fbfc}
+  .callout{background:var(--lite);padding:10px 13px;border-radius:6px;font-size:.91rem;margin-bottom:12px}.note{padding:9px 0 0}.empty{border:1px dashed #b5c8d2;border-radius:7px;color:var(--muted);padding:16px;margin-bottom:13px}.source a{color:#def0ff}.recommendations{margin:5px 0 0;padding-left:19px}.recommendations li{margin-bottom:6px}
+  @media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.hero .source{text-align:left}.hero{align-items:flex-start;flex-direction:column}}
+  @media(max-width:550px){.wrap{padding-inline:12px}.hero{padding-block:21px 14px}.panel{padding:12px}.panel-heading{flex-wrap:wrap}.filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:7px 10px}.filters .field{min-width:0}.filters :is(select,summary,input[type=date]){width:100%;min-width:0}.chart{height:260px}.small-chart{height:184px}th,td{padding:7px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hero">
+    <div><h1>Продажи сети АЗС</h1><p id="scope"></p></div>
+    <div class="source">Temporal Fusion Transformer<br><a href="https://habr.com/ru/amp/publications/869750/">Методика X5 Tech</a> · <a href="https://arxiv.org/abs/1912.09363">Статья Lim и соавторов</a></div>
+  </div>
+  <div class="wrap tabs" role="tablist" aria-label="Разделы анализа">
+    <button type="button" role="tab" data-panel="forecast" id="tab-forecast" aria-controls="forecast" aria-selected="true">Прогноз и сравнение</button>
+    <button type="button" role="tab" data-panel="quality" id="tab-quality" aria-controls="quality" aria-selected="false">Точность модели</button>
+    <button type="button" role="tab" data-panel="factors" id="tab-factors" aria-controls="factors" aria-selected="false">Факторы и сценарии</button>
+  </div>
+</header>
+<main class="wrap">
+  <noscript>Для выбора АЗС и построения графиков включите JavaScript.</noscript>
+  <div class="filters">
+    <div class="field"><span id="stationLabel">Станции</span>
+      <details id="stationMenu"><summary id="stationSummary" aria-labelledby="stationLabel stationSummary"></summary>
+        <div class="picker">
+          <div class="presets"><button type="button" id="all">Вся сеть</button><button type="button" id="example">Пример: 001, 003, 005</button><button type="button" id="none">Снять</button></div>
+          <div id="stationList" class="checklist" role="group" aria-labelledby="stationLabel"></div>
+        </div>
+      </details>
+    </div>
+    <label class="field"><span>Показатель</span><select id="metric"></select></label>
+    <label class="field forecast-filter"><span>Период</span><select id="period"><option value="future">Прогноз на 7 дней</option><option value="history">Факт за выбранные даты</option></select></label>
+    <label class="field forecast-filter date-filter" hidden><span>С</span><input id="from" type="date"></label>
+    <label class="field forecast-filter date-filter" hidden><span>По</span><input id="until" type="date"></label>
+    <label class="field forecast-filter"><span>Кампании</span><select id="scenario"><option value="base">Базовый план</option><option value="low">Низкая активность</option><option value="high">Высокая активность</option></select></label>
+    <label class="field forecast-filter"><span>База сравнения год к году</span><select id="yearBase"><option value="calendar">Те же даты</option><option value="weekday">52 недели назад</option></select></label>
+  </div>
+  <p class="empty" id="empty" hidden>Выберите хотя бы одну АЗС.</p>
+  <section id="forecast" role="tabpanel" aria-labelledby="tab-forecast">
+    <div class="kpis" id="kpis" aria-live="polite"></div>
+    <div class="panel">
+      <div class="panel-heading"><div><h2 id="trendTitle">Динамика продаж</h2><p id="trendNote" class="quiet"></p></div>
+      <div class="actions"><label><input type="checkbox" id="byStation"> Отдельно по АЗС</label><label id="baselineToggle"><input type="checkbox" id="showBaseline"> Недельная база</label><button type="button" id="download">Скачать CSV</button></div></div>
+      <canvas id="trend" class="chart" role="img" aria-label="Динамика выбранного показателя"></canvas>
+      <div id="trendLegend" class="legend"></div>
+      <p class="quiet note" id="rangeNote"></p>
+    </div>
+    <div class="panel"><h2>Сравнение АЗС</h2>
+      <p class="quiet" id="comparisonNote"></p>
+      <div class="scroll"><table id="comparison"></table></div>
+    </div>
+  </section>
+  <section id="quality" role="tabpanel" aria-labelledby="tab-quality" hidden>
+    <div class="panel"><div class="panel-heading"><div><h2>Бэктест на четырёх неделях</h2><p class="quiet" id="qualityNote"></p></div>
+      <label class="field"><span>Уровень оценки</span><select id="qualityLevel"><option value="station">АЗС × день</option><option value="network">Сумма выбранных АЗС × день</option></select></label></div>
+      <div class="callout" id="qualityFinding"></div>
+      <div class="scroll"><table id="qualityTable"></table></div>
+      <p class="quiet note">WAPE — сумма абсолютных ошибок, делённая на сумму факта. Положительное смещение означает завышение прогноза.</p>
+    </div>
+    <div class="panel"><h2>Факт и модели на бэктесте</h2><canvas id="qualityChart" class="chart" role="img" aria-label="Сравнение прогноза с фактом в декабре"></canvas><div id="qualityLegend" class="legend"></div></div>
+    <div class="panel"><h2>Как настроен TFT</h2><p class="quiet" id="modelNote"></p><div class="scroll"><table id="configTable"></table></div></div>
+  </section>
+  <section id="factors" role="tabpanel" aria-labelledby="tab-factors" hidden>
+    <div class="panel">
+      <div class="panel-heading"><div><h2>Сценарии кампаний</h2><p class="quiet" id="scenarioNote"></p></div></div>
+      <div class="scroll"><table id="scenarios"></table></div>
+      <p class="quiet note">Низкий и высокий планы используют 25-й и 75-й процентили доли активных часов по АЗС и дню недели за 84 дня. Меняются четыре кампании одновременно. Разница отражает реакцию модели на план.</p>
+    </div>
+    <div class="panel"><h2>Реклама, акции, трафик, конкуренты и погода</h2>
+      <p class="quiet">Корреляция Пирсона рассчитана после вычитания среднего внутри АЗС, месяца и дня недели. В таблице — среднее по выбранным АЗС, где фактор менялся. Вес TFT — доля веса отбора признака. Оба показателя описывают связи, причинный эффект требует отдельной проверки.</p>
+      <div class="scroll"><table id="factorTable"></table></div>
+    </div>
+    <div class="split">
+      <div class="panel"><h2>Признаки с наибольшим весом TFT</h2><p class="quiet">Базовый прогноз на выбранных АЗС. Веса общие для 12 целей модели.</p><div class="scroll"><table id="importances"></table></div></div>
+      <div class="panel"><h2>Внимание к истории</h2><p class="quiet">Веса по дням до начала прогноза для первого прогнозного дня.</p><canvas id="attention" class="chart small-chart" role="img" aria-label="Средние веса внимания TFT по дням истории"></canvas></div>
+    </div>
+    <div class="panel"><h2>Рекомендации</h2><ul class="recommendations" id="recommendations"></ul></div>
+  </section>
+</main>
+<script id="dataset" type="application/json">/* DASHBOARD_DATA */</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("dataset").textContent);
+const el = id => document.getElementById(id);
+const russian = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 1});
+const integer = new Intl.NumberFormat("ru-RU", {maximumFractionDigits: 0});
+const compact = new Intl.NumberFormat("ru-RU", {notation:"compact", maximumFractionDigits: 1});
+const colors = ["#087b70","#2658a1","#914d9c","#ad5723","#687532","#a12f4b","#526779","#5047ba"];
+const revenueMetric = data.metrics.findIndex(row => row[0] === "total_revenue");
+const selected = new Set(data.stations.map(station => station.station_id));
+const historyIndex = new Map(data.historyDates.map((date, index) => [date, index]));
+const scenarioNames = {base:"Базовый план",low:"Низкая активность",high:"Высокая активность"};
+const historyStart = data.historyDates[0], historyEnd = data.historyDates.at(-1);
+const forecastStart = data.forecastDates[0], forecastEnd = data.forecastDates.at(-1);
+let activeTab = "forecast", exportRows = [];
+
+const text = (tag, content) => {
+  const node = document.createElement(tag);
+  node.textContent = content;
+  return node;
+};
+const value = (number, unit = "") => number == null ? "—" : integer.format(number) + (unit ? " " + unit : "");
+const percent = number => number == null ? "—" : russian.format(number * 100) + "%";
+const signed = (number, format) => number == null ? "—" : (number > 0 ? "+" : "") + format(number);
+const change = (whole, prior) => prior > 0 ? (whole - prior) / prior : null;
+const dateLabel = date => date.split("-").reverse().join(".");
+const shortDate = date => dateLabel(date).slice(0, 5);
+const previousYear = date => el("yearBase").value === "calendar" ? String(Number(date.slice(0, 4)) - 1) + date.slice(4)
+  : new Date(Date.parse(date) - 364 * 86400000).toISOString().slice(0, 10);
+const dateRange = dates => dateLabel(dates[0]) + " — " + dateLabel(dates.at(-1));
+const total = series => series.reduce((sum, number) => sum + number, 0);
+const mean = series => series.length ? total(series) / series.length : null;
+const metricName = key => data.labels[key] || key;
+const stations = () => data.stations.filter(station => selected.has(station.station_id));
+const metricChoice = () => Number(el("metric").value);
+const selectedDays = () => el("period").value === "future" ? data.forecastDates :
+  data.historyDates.filter(date => date >= el("from").value && date <= el("until").value);
+const stationShort = station => station.station_name.replace(/^.*АЗС-/, "АЗС ");
+
+function showTable(id, headings, rows) {
+  const table = el(id);
+  const head = table.createTHead();
+  head.replaceChildren();
+  const titleRow = head.insertRow();
+  headings.forEach(heading => {
+    const th = text("th", heading);
+    th.scope = "col";
+    titleRow.append(th);
+  });
+  table.tBodies[0]?.remove();
+  const body = table.createTBody();
+  rows.forEach(fields => {
+    const row = body.insertRow();
+    fields.forEach(field => row.append(text("td", field)));
+  });
+}
+
+function plot(id, legendId, dates, lines, options = {}) {
+  const canvas = el(id), ctx = canvas.getContext("2d");
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if (!width || !height) return;
+  const pixelRatio = window.devicePixelRatio || 1;
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
+  ctx.scale(pixelRatio, pixelRatio);
+  const left = 60, right = width - 15, top = 17, bottom = height - 29;
+  const flat = lines.flatMap(line => line.values).concat(options.band?.low || [], options.band?.high || []).filter(Number.isFinite);
+  const minimum = flat.length && !options.zero ? Math.min(...flat) * 0.92 : 0;
+  const maximum = Math.max(1e-6, minimum + 1e-6, ...flat) * 1.04;
+  const x = index => left + (right - left) * (dates.length < 2 ? .5 : index / (dates.length - 1));
+  const y = number => bottom - (bottom - top) * (number - minimum) / (maximum - minimum);
+  ctx.font = "12px Segoe UI, Arial";
+  ctx.fillStyle = "#526779";
+  ctx.textAlign = "right";
+  for (let step = 0; step <= 4; step++) {
+    const labelValue = minimum + (maximum - minimum) * step / 4, row = y(labelValue);
+    ctx.strokeStyle = "#e2ebef";
+    ctx.beginPath(); ctx.moveTo(left, row); ctx.lineTo(right,row); ctx.stroke();
+    ctx.fillText(options.percents ? percent(labelValue) : compact.format(labelValue), left - 7, row + 4);
+  }
+  if (options.forecastAt > 0) {
+    const boundary = (x(options.forecastAt) + x(options.forecastAt - 1)) / 2;
+    ctx.fillStyle = "#007a700f"; ctx.fillRect(boundary, top, right - boundary, bottom - top);
+  }
+  if (options.band) {
+    const {low, high} = options.band;
+    const indices = low.flatMap((n, i) => Number.isFinite(n) ? [i] : []);
+    if (indices.length) {
+      ctx.beginPath();
+      indices.forEach((i, j) => j ? ctx.lineTo(x(i), y(high[i])) : ctx.moveTo(x(i), y(high[i])));
+      [...indices].reverse().forEach(i => ctx.lineTo(x(i), y(low[i])));
+      ctx.closePath(); ctx.fillStyle = "#37a99535"; ctx.fill();
+    }
+  }
+  lines.forEach(line => {
+    ctx.strokeStyle = ctx.fillStyle = line.color;
+    ctx.lineWidth = 2.1;
+    ctx.setLineDash(line.dash ? [6, 4] : []);
+    ctx.beginPath();
+    let connected = false;
+    line.values.forEach((n, i) => {
+      if (!Number.isFinite(n)) { connected = false; return; }
+      if (connected) ctx.lineTo(x(i), y(n)); else ctx.moveTo(x(i), y(n));
+      connected = true;
+    });
+    ctx.stroke();
+    if (dates.length <= 32) line.values.forEach((n, i) => {
+      if (Number.isFinite(n)) {ctx.beginPath(); ctx.arc(x(i), y(n), 2.6, 0, Math.PI * 2); ctx.fill();}
+    });
+  });
+  ctx.setLineDash([]);
+  ctx.textAlign = "center"; ctx.fillStyle = "#526779";
+  const labels = Math.min(dates.length, Math.max(2, Math.floor((right - left) / 63)));
+  for (let i = 0; i < labels; i++) {
+    const point = labels === 1 ? 0 : Math.round(i * (dates.length - 1) / (labels - 1));
+    ctx.fillText(options.lags ? dates[point] : shortDate(dates[point]), x(point), height - 8);
+  }
+  canvas.onmousemove = event => {
+    const fraction = Math.min(1, Math.max(0, (event.offsetX - left) / (right - left)));
+    const index = Math.round(fraction * (dates.length - 1));
+    const entries = lines.filter(line => Number.isFinite(line.values[index]))
+      .map(line => line.label + " · " + (options.percents ? percent(line.values[index]) : value(line.values[index])));
+    canvas.title = [(options.lags ? "День " + dates[index] : dateLabel(dates[index])), ...entries].join("\n");
+  };
+  if (!legendId) return;
+  const descriptions = options.band ? [...lines, {label:"P10–P90", color:"#63bbaa"}] : lines;
+  el(legendId).replaceChildren(...descriptions.map(line => {
+    const item = text("span", line.label), key = document.createElement("i");
+    key.style.borderColor = line.color;
+    if (line.dash) key.style.borderTopStyle = "dashed";
+    item.prepend(key);
+    return item;
+  }));
+}
+
+function historic(id, date, col) {
+  const index = historyIndex.get(date);
+  return index == null ? null : data.history[id][index][col];
+}
+
+function showForecast(chosen, metric) {
+  const [metricKey, label, unit] = data.metrics[metric];
+  const useForecast = el("period").value === "future";
+  const scenario = el("scenario").value;
+  const days = selectedDays();
+  if (!days.length) {
+    el("empty").textContent = "Укажите корректный период в границах истории.";
+    el("empty").hidden = false;
+    el("forecast").hidden = true;
+    return;
+  }
+  const rows = data.future[scenario];
+  const val = (id, date, col) => useForecast ? rows[id][data.forecastDates.indexOf(date)][col] : historic(id,date,col);
+  const baseline = (id, date) => useForecast ? data.weeklyBaseline[id][data.forecastDates.indexOf(date)][metric] : null;
+  const bandTarget = data.targets.indexOf(metricKey);
+  const fuelRevenueTarget = data.targets.indexOf("sales_" + metricKey.slice(8));
+  const comparable = days.filter(day => historyIndex.has(previousYear(day)));
+  const stationEntries = chosen.map(station => {
+    const id = station.station_id;
+    const current = total(days.map(day => val(id,day,metric)));
+    const comparableCurrent = total(comparable.map(day => val(id,day,metric)));
+    const prior = total(comparable.map(day => historic(id,previousYear(day),metric)));
+    const revenue = total(days.map(day => val(id,day,revenueMetric)));
+    const comparableRevenue = total(comparable.map(day => val(id,day,revenueMetric)));
+    const priorRevenue = total(comparable.map(day => historic(id,previousYear(day),revenueMetric)));
+    return {station, id, current, comparableCurrent, prior, revenue, comparableRevenue, priorRevenue};
+  }).sort((a,b) => b.current-a.current);
+  const aggregate = key => total(stationEntries.map(item => item[key]));
+  const prior = aggregate("prior"), priorRevenue = aggregate("priorRevenue");
+  const yoy = change(aggregate("comparableCurrent"), prior);
+  const yoyRevenue = change(aggregate("comparableRevenue"), priorRevenue);
+  const previousPeriod = data.historyDates.filter(date => date < days[0]).slice(-days.length);
+  const previousRevenue = total(chosen.flatMap(station => previousPeriod.map(day => historic(station.station_id,day,revenueMetric))));
+  const prevLabel = previousPeriod.length === days.length ? dateRange(previousPeriod) : "Нет равного периода";
+  const revChange = comparable.length ? signed(aggregate("comparableRevenue") - priorRevenue, n => value(n,"₽")) : "—";
+  const revPrevChange = previousPeriod.length === days.length
+    ? signed(aggregate("revenue") - previousRevenue, n => value(n, "₽")) + " · " + signed(change(aggregate("revenue"), previousRevenue), percent) : "—";
+  el("kpis").replaceChildren(...[
+    [label + (useForecast ? " · P50" : " · факт"), value(aggregate("current"),unit), dateRange(days), null],
+    ["Показатель год к году", signed(yoy,percent), comparable.length ? "База " + value(prior,unit) + " · " + comparable.length + " дн." : "Нет сопоставимых дат", yoy],
+    ["Прирост общей выручки год к году", revChange, "Изменение " + signed(yoyRevenue,percent), yoyRevenue],
+    ["Прирост общей выручки к пред. периоду", revPrevChange, prevLabel, previousPeriod.length === days.length ? aggregate("revenue") - previousRevenue : null],
+  ].map(([title,val,foot,delta]) => {
+    const card = document.createElement("div");
+    card.className = "kpi";
+    const number = text("b",val);
+    if (delta) number.className = delta > 0 ? "up" : "down";
+    card.append(text("small",title), number, text("small",foot));
+    return card;
+  }));
+  el("trendTitle").textContent = label + ", " + unit;
+  el("trendNote").textContent = useForecast ? "Факт перед датой прогноза · " + scenarioNames[scenario]
+    : "Факт из CSV · " + dateRange(days);
+  const perStation = el("byStation").checked;
+  el("baselineToggle").hidden = perStation || !useForecast;
+  const prefix = useForecast ? data.historyDates.slice(-14) : [];
+  const chartDays = [...prefix, ...days];
+  const projection = (ids, col) => chartDays.map(day => days.includes(day) ? total(ids.map(id => val(id,day,col))) : null);
+  const previous = (ids, col) => chartDays.map(day =>
+    comparable.includes(day) ? total(ids.map(id => historic(id,previousYear(day),col))) : null);
+  const actual = ids => chartDays.map(day => historyIndex.has(day) ? total(ids.map(id => historic(id,day,metric))) : null);
+  const lines = perStation ? chosen.map((station,index) => ({
+    label:stationShort(station), color: colors[index % colors.length],
+    values:chartDays.map(day => days.includes(day) ? val(station.station_id,day,metric) : historic(station.station_id,day,metric)),
+  })) : [{label:"Факт", color:"#526779", values:actual([...selected])}];
+  if (!perStation && useForecast) lines.push({label:"Прогноз P50", color:colors[0], values:projection([...selected],metric)});
+  if (!perStation && useForecast && el("showBaseline").checked) lines.push({label:"Неделя −1",color:colors[3],dash:true,
+    values:chartDays.map(day => days.includes(day) ? total([...selected].map(id => baseline(id,day))) : null)});
+  if (!perStation && comparable.length) lines.push({label:"Факт год назад", color:colors[1], dash:true, values:previous([...selected],metric)});
+  let band = null;
+  const targetIndex = bandTarget >= 0 ? bandTarget : metricKey.startsWith("revenue_") ? fuelRevenueTarget : -1;
+  if (useForecast && chosen.length === 1 && targetIndex >= 0) {
+    const first = data.metrics.length + targetIndex * 2;
+    const id = chosen[0].station_id;
+    const scaled = metricKey.startsWith("revenue_");
+    const quantile = (date, k) => {
+      if (!data.forecastDates.includes(date)) return null;
+      if (!scaled) return val(id,date,k);
+      const priceIndex = data.metrics.length + 2 * data.targets.length + data.campaigns.length + targetIndex;
+      return val(id,date,priceIndex) * val(id,date,k);
+    };
+    band = {low:chartDays.map(date => quantile(date,first)),high:chartDays.map(date => quantile(date,first+1))};
+  }
+  plot("trend","trendLegend",chartDays,lines,{forecastAt:prefix.length,band});
+  el("rangeNote").textContent = band ? "P10–P90 — прогнозный диапазон одной АЗС и одной категории."
+    : useForecast ? "Итоги получены сложением прогнозов P50. Диапазон P10–P90 доступен по одной категории при выборе одной АЗС." : "";
+  el("comparisonNote").textContent = comparable.length ? dateRange(comparable.map(previousYear)) + " · " +
+    (el("yearBase").value === "calendar" ? "те же календарные даты год назад." : "те же дни недели 52 недели назад.")
+    : "Для выбранного периода нет факта год назад.";
+  const revenueColumn = metric !== revenueMetric;
+  showTable("comparison",["АЗС","Направление", label + ", " + unit, "Год назад", "Изменение, %",
+    ...(revenueColumn ? ["Общая выручка, ₽"] : []),"Прирост выручки год к году, ₽"],
+    stationEntries.map(item => [stationShort(item.station),item.station.direction.replace("_"," "),value(item.current),
+      comparable.length ? value(item.prior) : "—",signed(change(item.comparableCurrent,item.prior),percent),
+      ...(revenueColumn ? [value(item.revenue)] : []),
+      comparable.length ? signed(item.comparableRevenue-item.priorRevenue, value) : "—"]));
+  exportRows = chosen.flatMap(station => days.map(date => [station.station_id,station.station_name,date,previousYear(date),metricKey,unit,
+    useForecast ? scenario : "actual", val(station.station_id,date,metric),
+    historic(station.station_id,previousYear(date),metric),val(station.station_id,date,revenueMetric),
+    historic(station.station_id,previousYear(date),revenueMetric),baseline(station.station_id,date)]));
+}
+
+function score(actual, predicted) {
+  const errors = actual.map((value,index) => predicted[index] - value);
+  const denominator = total(actual.map(Math.abs)), absoluteError = total(errors.map(Math.abs));
+  return {wape: denominator > 0 ? absoluteError / denominator : null,
+    bias: denominator > 0 ? total(errors) / denominator : null, mae: absoluteError / actual.length};
+}
+
+function modelErrors(chosen, metric, aggregate) {
+  const days = data.qualityDates, ids = chosen.map(station => station.station_id);
+  const netActual = days.map(day => total(ids.map(id => historic(id,day,metric))));
+  return Object.entries(data.quality).map(([method, values]) => {
+    const net = days.map((day,i) => total(ids.map(id => values[id][i][metric])));
+    const actual = aggregate ? netActual : ids.flatMap(id => days.map(day => historic(id,day,metric)));
+    const predicted = aggregate ? net : ids.flatMap(id => values[id].map(row => row[metric]));
+    return {method, net, score:score(actual,predicted)};
+  });
+}
+
+function showQuality(chosen, metric) {
+  const qualityDays = data.qualityDates;
+  const results = modelErrors(chosen, metric, el("qualityLevel").value === "network");
+  const [,label,unit] = data.metrics[metric];
+  el("qualityNote").textContent = qualityDays.length ? dateRange(qualityDays) + " · " + label : "Историческая оценка отсутствует для этого файла.";
+  const sorted = results.filter(row => row.score.wape != null).sort((a,b) => a.score.wape - b.score.wape);
+  el("qualityFinding").textContent = sorted.length ? "Минимальная WAPE — " + sorted[0].method + " (" + percent(sorted[0].score.wape) + ")."
+    : "Выбранная серия не имеет ненулевой базы для расчёта WAPE.";
+  showTable("qualityTable",["Модель","WAPE","Смещение","MAE, " + unit],
+    results.map(({method, score}) => [method,percent(score.wape),signed(score.bias,percent),value(score.mae)]));
+  if (qualityDays.length) plot("qualityChart","qualityLegend",qualityDays,[
+    {label:"Факт",color:"#526779",values:qualityDays.map(day => total(chosen.map(station => historic(station.station_id,day,metric))))},
+    ...results.map(({method,net},i) => ({label:method,values:net,color:colors[i],dash:!method.startsWith("TFT")})),
+  ]);
+  const model = data.evaluation.selected;
+  const candidateScores = data.evaluation.validation_candidates || [];
+  const coverage = data.evaluation.scores?.[model?.name]?.coverage?.[data.metrics[metric][0]];
+  el("modelNote").textContent = model
+    ? "В январском прогнозе используется «" + model.name + "» с окном " + model.config.encoder + " дней и " + model.epochs + " эпохами обучения. Горизонт 7 дней, ширина " +
+      model.config.hidden + ", 2 головы, 1 слой LSTM, dropout 0,1. Окно подбиралось в ноябре для каждой версии. Итоговая версия TFT выбрана по декабрьскому WAPE для литров и выручки магазина." +
+      (coverage == null ? "" : " Покрытие P10–P90 по всем АЗС на тесте: " + percent(coverage) + ".")
+    : "Параметры валидации доступны после запуска обучения.";
+  showTable("configTable",["Вариант","История, дней","Ширина","Эпоха","WAPE · литры","WAPE · магазин","Среднее WAPE"],
+    candidateScores.map(item => [item.name,item.config.encoder,item.config.hidden,item.epochs,percent(item.errors.total_fuel_sales.wape),
+      percent(item.errors.shop_total_revenue.wape),percent(item.score)]));
+}
+
+function showFactors(chosen, metric) {
+  const [key,label,unit] = data.metrics[metric];
+  el("scenarioNote").textContent = label + " · " + dateRange(data.forecastDates) + " · " + chosen.length + " АЗС";
+  const plans = Object.entries(data.future).map(([name, rows]) => {
+    const values = chosen.flatMap(station => rows[station.station_id]);
+    const firstCampaign = data.metrics.length + 2 * data.targets.length;
+    return {name, total:total(values.map(row => row[metric])), rates:data.campaigns.map((_,i) => mean(values.map(row => row[firstCampaign+i])))};
+  });
+  const base = plans.find(plan => plan.name === "base").total;
+  showTable("scenarios",["План",label + ", " + unit,"Δ к базе, %",...data.campaigns],
+    plans.map(plan => [scenarioNames[plan.name],value(plan.total),signed(change(plan.total,base),percent),...plan.rates.map(percent)]));
+  const chosenExplain = data.explanation.filter(item => selected.has(item.station));
+  const weights = group => Object.fromEntries(Object.keys(chosenExplain[0]?.[group] || {}).map(key =>
+    [key,mean(chosenExplain.map(item => item[group][key]))]));
+  const encoder = weights("encoder"), decoder = weights("decoder"), statics = weights("static");
+  const factors = data.factors.map((factor,i) => {
+    const values = chosen.map(station => data.associations[station.station_id][metric][i]).filter(Number.isFinite);
+    return {factor, r:mean(values), n:values.length};
+  }).sort((a,b) => Math.abs(b.r || 0) - Math.abs(a.r || 0));
+  showTable("factorTable",["Фактор","Корреляция","АЗС с вариацией","Вес в истории","Вес в плане"],
+    factors.map(({factor,r,n}) => [metricName(factor),r == null ? "—" : r.toFixed(3).replace(".",","),n,
+      percent(encoder[factor]),percent(decoder[factor])]));
+  const top = group => Object.entries(group).sort((a,b) => b[1]-a[1]).slice(0,5);
+  showTable("importances",["Часть модели","Признак","Средний вес"],
+    [["Статика",statics],["История",encoder],["Будущее",decoder]].flatMap(([part,group]) =>
+      top(group).map(([feature,weight]) => [part,metricName(feature),percent(weight)])));
+  const lags = chosenExplain[0]?.attention.map((_,i,series) => String(i-series.length)) || [];
+  if (lags.length) plot("attention",null,lags,[{label:"Средний вес внимания",color:colors[0],
+    values:lags.map((_,i) => mean(chosenExplain.map(item => item.attention[i])))}],{lags:true,percents:true,zero:true});
+
+  const results = modelErrors(chosen, metric, false).filter(item => item.score.wape != null).sort((a,b) => a.score.wape-b.score.wape);
+  const topFactor = factors.find(factor => factor.n && factor.r !== 0);
+  const largest = plans.filter(plan => plan.name !== "base").sort((a,b) => Math.abs(b.total-base)-Math.abs(a.total-base))[0];
+  const notes = [
+    results.length ? "Для показателя «" + label + "» начните с метода «" + results[0].method +
+      "». У него минимальная WAPE (" + percent(results[0].score.wape) + ") на декабрьских неделях для выбранных АЗС." : null,
+    topFactor ? "Начните проверку факторов с «" + metricName(topFactor.factor) + "». У него наибольшая по модулю остаточная корреляция (" +
+      topFactor.r.toFixed(3).replace(".",",") + "). Для решения о кампании проверьте её на сопоставимых АЗС." : null,
+    base > 0 ? "В сценарии «" + scenarioNames[largest.name] + "» прогноз «" + label + "» меняется на " +
+      signed(change(largest.total,base),percent) + " к базовому плану. Для расчёта по утверждённому расписанию подставьте фактический план кампаний при запуске модели." : null,
+    "Для обучения на сезонности год к году соберите минимум два полных года и оставьте отдельные окна для проверки. Подавайте объём за сопоставимый день прошлого года в декодер только при наличии факта на дату расчёта.",
+  ];
+  el("recommendations").replaceChildren(...notes.filter(Boolean).map(note => text("li",note)));
+}
+
+function render() {
+  const chosen = stations(), metric = metricChoice();
+  el("stationSummary").textContent = chosen.length === data.stations.length ? "Вся сеть (" + chosen.length + ")" : "Выбрано: " + chosen.length;
+  el("empty").textContent = "Выберите хотя бы одну АЗС.";
+  el("empty").hidden = chosen.length !== 0;
+  ["forecast","quality","factors"].forEach(id => el(id).hidden = id !== activeTab || !chosen.length);
+  document.querySelectorAll(".forecast-filter").forEach(node => { node.hidden = activeTab !== "forecast"; });
+  document.querySelectorAll(".date-filter").forEach(node => { node.hidden = activeTab !== "forecast" || el("period").value !== "history"; });
+  el("scenario").disabled = el("period").value !== "future";
+  if (!chosen.length) return;
+  if (activeTab === "forecast") showForecast(chosen,metric);
+  if (activeTab === "quality") showQuality(chosen,metric);
+  if (activeTab === "factors") showFactors(chosen,metric);
+}
+
+function selectStations(ids) {
+  selected.clear();
+  ids.forEach(id => selected.add(id));
+  el("stationList").querySelectorAll("input").forEach(input => input.checked = selected.has(Number(input.value)));
+  render();
+}
+
+el("scope").textContent = data.stations.length + " АЗС · синтетические данные с " + dateLabel(historyStart) + " по " +
+  dateLabel(historyEnd) + " · прогноз " + dateLabel(forecastStart) + " — " + dateLabel(forecastEnd);
+for(const [id, start] of [["from",data.historyDates.at(-28)],["until",historyEnd]]) {
+  Object.assign(el(id), {min:historyStart,max:historyEnd,value:start});
+}
+for (const station of data.stations) {
+  const label = document.createElement("label"), checkbox = document.createElement("input");
+  Object.assign(checkbox,{type:"checkbox",value:station.station_id,checked:true});
+  checkbox.addEventListener("change", () => {
+    if (checkbox.checked) selected.add(station.station_id); else selected.delete(station.station_id);
+    render();
+  });
+  label.append(checkbox, text("span",stationShort(station)),text("small",station.direction.replace("_"," ")));
+  el("stationList").append(label);
+}
+for (const [index, [key,label,unit,group]] of data.metrics.entries()) {
+  let parent = [...el("metric").children].find(option => option.label === group);
+  if (!parent) {
+    parent = document.createElement("optgroup");
+    parent.label = group;
+    el("metric").append(parent);
+  }
+  parent.append(new Option(label + ", " + unit,index));
+}
+el("metric").value = String(revenueMetric);
+el("all").addEventListener("click",() => selectStations(data.stations.map(station => station.station_id)));
+el("none").addEventListener("click",() => selectStations([]));
+el("example").addEventListener("click",() => {
+  selectStations([0,2,4].filter(id => data.stations.some(station => station.station_id === id)));
+  el("byStation").checked = true;
+  render();
+});
+document.addEventListener("click",event => {
+  if (el("stationMenu").open && !el("stationMenu").contains(event.target)) el("stationMenu").open = false;
+});
+document.addEventListener("keydown",event => {
+  if (event.key === "Escape" && el("stationMenu").open) {
+    el("stationMenu").open = false;
+    el("stationSummary").focus();
+  }
+});
+const tabs = [...document.querySelectorAll("[data-panel]")];
+function activateTab(tab) {
+  activeTab = tab.dataset.panel;
+  tabs.forEach(other => {
+    other.setAttribute("aria-selected",String(other === tab));
+    other.tabIndex = other === tab ? 0 : -1;
+  });
+  render();
+}
+tabs.forEach((tab,index) => {
+  tab.tabIndex = index === 0 ? 0 : -1;
+  tab.addEventListener("click", () => activateTab(tab));
+  tab.addEventListener("keydown", event => {
+    const next = {ArrowRight:(index+1)%tabs.length,ArrowLeft:(index+tabs.length-1)%tabs.length,Home:0,End:tabs.length-1}[event.key];
+    if (next == null) return;
+    event.preventDefault();
+    tabs[next].focus();
+    activateTab(tabs[next]);
+  });
+});
+["metric","period","from","until","scenario","yearBase","byStation","showBaseline","qualityLevel"].forEach(id => el(id).addEventListener("change",render));
+el("download").addEventListener("click",() => {
+  const headings = ["station_id","station_name","date","comparison_date","metric","unit","scenario","value","prior_year","total_revenue","prior_year_total_revenue","weekly_baseline"];
+  const quote = field => '"' + (typeof field === "number" ? String(field).replace(".",",") : String(field ?? "").replaceAll('"','""')) + '"';
+  const csv = "\ufeff" + [headings,...exportRows].map(row => row.map(quote).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  const link = document.createElement("a");
+  link.href = url; link.download = "sales_selection.csv"; link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+});
+let resizeRequested = false;
+window.addEventListener("resize",() => {
+  if (!resizeRequested) requestAnimationFrame(() => {
+    render();
+    resizeRequested = false;
+  });
+  resizeRequested = true;
+});
+render();
+</script>
+</body>
+</html>

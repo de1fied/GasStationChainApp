@@ -1,0 +1,51 @@
+:root {
+  color-scheme: light;
+  font: 15px/1.45 "Segoe UI", Arial, sans-serif;
+  font-synthesis: none;
+  --ink: #12243b;
+  --muted: #53677f;
+  --line: #d7e2ee;
+  --accent: #0d6c68;
+  background: #f1f5fa;
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3, p, figure { margin: 0; }
+h1 { font-size: clamp(27px, 3vw, 43px); line-height: 1.12; letter-spacing: -.035em; }
+h2 { font-size: 19px; line-height: 1.25; }
+h3 { font-size: 15px; }
+a { color: inherit; }
+button, select { font: inherit; }
+button, .control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  min-height: 39px;
+  border: 1px solid #b7c9dd;
+  border-radius: 8px;
+  padding: 7px 12px;
+  background: #fff;
+  color: var(--ink);
+  font-weight: 550;
+}
+button:focus-visible, a:focus-visible { outline: 3px solid #288add; outline-offset: 3px; }
+.numeric { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.positive { color: var(--accent); }
+.pill { display: inline-block; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+.tag { border-radius: 5px; padding: 3px 8px; background: #e2f2ef; color: #075a56; font-size: 12px; font-weight: 650; }
+.card { background: white; border: 1px solid var(--line); border-radius: 13px; padding: 18px; }
+.number { display: block; margin: 5px 0; font-size: clamp(26px, 2.7vw, 38px); font-weight: 720; line-height: 1.05; letter-spacing: -.045em; }
+.table-scroll { overflow: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 12px; white-space: nowrap; text-align: right; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; font-weight: 650; color: var(--muted); }
+th:first-child, td:first-child { text-align: left; }
+tr:last-child td { border-bottom: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; color: var(--muted); font-size: 13px; }
+.legend i { display: inline-block; width: 17px; margin-right: 5px; border-top: 3px solid; vertical-align: middle; }
+.legend .dashed { border-top-style: dashed; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
